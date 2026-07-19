@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { navigation } from "../data/navigation";
 import { navsFooter } from "../data/navsFooter";
 import Orders from "./Orders/Orders";
@@ -7,11 +8,13 @@ import Menu from "./Menu/Menu";
 import Settings from "./Settings/Settings";
 import { db } from "../firebase/firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { getAuth, signOut } from "firebase/auth";
 
 const Sidebar = () => {
   const [active, setActive] = useState(0);
   const [restaurant, setRestaurant] = useState([]);
   const restaurantId = "5IdiasERdP0Xq0otooZn";
+  const router = useRouter();
 
   useEffect(() => {
     const getRestaurant = async () => {
@@ -27,6 +30,16 @@ const Sidebar = () => {
 
     getRestaurant();
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      const auth = getAuth();
+      await signOut(auth);
+      router.push("/login"); // Redirect to login page after logout
+    } catch (error) {
+      console.log("Error logging out:", error);
+    }
+  };
 
   return (
     <div className="flex h-screen">
@@ -59,10 +72,13 @@ const Sidebar = () => {
                 <ul className="px-4 pb-4 text-sm font-medium">
                   {navsFooter.map((item, index) => (
                     <li key={index}>
-                      <a className="flex items-center gap-x-2 text-gray-700 text-base p-2 rounded-xl  hover:bg-green-100 active:bg-gray-100 duration-150">
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left flex items-center gap-x-2 text-gray-700 text-base p-2 rounded-xl  hover:bg-green-100 active:bg-gray-100 duration-150"
+                      >
                         <div className="text-gray-500">{item.icon}</div>
                         {item.name}
-                      </a>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -96,3 +112,4 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
+
